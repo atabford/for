@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forex Trader XN USA | Client Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #091836; color: #0f172a; min-height: 100vh; }
+
+    /* ================= LANDING PAGE ================= */
+    #landing-view { min-height: 100vh; display: flex; flex-direction: column; color: #fff; background: #0b1f47; }
+    .top-nav { background: #ffffff; color: #0b1f47; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #38bdf8; }
+    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand span { color: #0284c7; }
+    .btn-nav { background: #0b1f47; color: #fff; border: none; padding: 10px 22px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+    .hero { flex: 1; max-width: 960px; margin: 0 auto; padding: 56px 24px; display: flex; flex-direction: column; justify-content: center; }
+    .hero h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.12; margin-bottom: 20px; }
+    .hero p { font-size: 1.15rem; color: #bae6fd; margin-bottom: 36px; max-width: 560px; line-height: 1.5; }
+    .cta-col { display: flex; flex-direction: column; gap: 14px; max-width: 340px; }
+    .btn-sky { background: #0284c7; color: #fff; border: none; padding: 15px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .btn-sky:hover { background: #0369a1; }
+    .btn-outline { background: transparent; color: #fff; border: 2px solid #7dd3fc; padding: 13px; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+
+    /* ================= LOGIN MODAL ================= */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(9, 24, 54, 0.86); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .modal.open { display: flex; }
+    .card { background: #fff; color: #0f172a; width: 100%; max-width: 400px; border-radius: 8px; padding: 28px; border-top: 5px solid #0284c7; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+    .card-head h2 { font-size: 1.2rem; color: #0b1f47; }
+    .close-x { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: #64748b; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #0b1f47; }
+    .field input { width: 100%; padding: 11px; border: 1px solid #93c5fd; border-radius: 6px; font-size: 1rem; }
+    .err { display: none; background: #fee2e2; color: #b91c1c; padding: 10px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 14px; }
+
+    /* ================= HORIZONTAL NO-SCROLL DASHBOARD ================= */
+    #dashboard-view {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      overflow-y: hidden;
+      overflow-x: auto;
+      background: #e0f2fe;
+      flex-direction: column;
+    }
+
+    .dash-bar {
+      background: #0b1f47;
+      color: #fff;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .dash-bar-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: #bae6fd;
+    }
+
+    .code-badge {
+      background: #132d63;
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-weight: 700;
+    }
+
+    .btn-logout {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    /* Horizontal Multi-Column Track */
+    .horizontal-deck {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 16px;
+      padding: 14px 20px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      min-width: max-content;
+    }
+
+    .deck-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .col-overview { width: 320px; }
+    .col-ledger { width: 640px; }
+    .col-facility { width: 450px; }
+
+    /* KPI & Navy/Sky Cards */
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-top: 4px solid #0284c7;
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .kpi-box.navy {
+      background: #0b1f47;
+      border-color: #1e3a8a;
+      border-top: 4px solid #38bdf8;
+      color: #ffffff;
+    }
+
+    .kpi-box small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #0369a1;
+    }
+
+    .kpi-box.navy small { color: #7dd3fc; }
+
+    .kpi-box strong {
+      display: block;
+      font-size: 1.35rem;
+      margin-top: 4px;
+      color: #0b1f47;
+    }
+
+    .kpi-box.navy strong { color: #ffffff; }
+
+    .hold-card {
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      border-left: 5px solid #0b1f47;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #0c4a6e;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hold-card-title {
+      font-weight: 800;
+      color: #0b1f47;
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+    }
+
+    /* Ledger Panel */
+    .panel {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      background: #0b1f47;
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #38bdf8;
+    }
+
+    .panel-head span {
+      background: #0284c7;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    th {
+      background: #e0f2fe;
+      color: #0b1f47;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-bottom: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #e0f2fe;
+      color: #0f172a;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .tag-active {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .tag-hold {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    /* Colorful Separate Missed Facility Tabular Box */
+    .facility-panel {
+      background: #ffffff;
+      border: 2px solid #0284c7;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .facility-head {
+      background: linear-gradient(90deg, #0b1f47 0%, #0284c7 65%, #d97706 100%);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.3px;
+    }
+
+    .facility-head span {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .facility-table th {
+      background: #f0f9ff;
+      color: #0b1f47;
+      width: 36%;
+      border-right: 1px solid #bae6fd;
+    }
+
+    .facility-table td {
+      background: #ffffff;
+      line-height: 1.4;
+    }
+
+    .facility-note-row td {
+      background: #fffbeb;
+      color: #78350f;
+      border-top: 2px solid #f59e0b;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      padding: 11px 12px;
+    }
+
+    .badge-missed {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LANDING VIEW ================= -->
+  <div id="landing-view">
+    <div class="top-nav">
+      <div class="brand">FOREX <span>Trader XN</span> USA</div>
+      <button type="button" class="btn-nav" id="btn-top-login">CLIENT LOGIN</button>
+    </div>
+    <div class="hero">
+      <h1>More markets.<br>More hours.<br>More potential opportunities.</h1>
+      <p>With Forex Trader XN USA, trade global markets with confidence and multi-folio institutional control.</p>
+      <div class="cta-col">
+        <button type="button" class="btn-sky" id="btn-hero-login">LOGIN TO TRADING PORTAL</button>
+        <button type="button" class="btn-outline" id="btn-hero-access">CLIENT ACCOUNT ACCESS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOGIN MODAL ================= -->
+  <div id="login-modal" class="modal">
+    <div class="card">
+      <div class="card-head">
+        <h2>Forex Trader XN USA Login</h2>
+        <button type="button" class="close-x" id="btn-close">&times;</button>
+      </div>
+      <div id="err-box" class="err">Invalid username or password. Please try again.</div>
+      <form id="auth-form">
+        <div class="field">
+          <label for="u-in">Username</label>
+          <input type="text" id="u-in" autocapitalize="none" autocorrect="off" required />
+        </div>
+        <div class="field">
+          <label for="p-in">Password</label>
+          <input type="password" id="p-in" required />
+        </div>
+        <button type="submit" class="btn-sky" style="width:100%; border-radius:6px;">SIGN IN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= HORIZONTAL SKY/NAVY DASHBOARD ================= -->
+  <div id="dashboard-view">
+    <div class="dash-bar">
+      <div class="brand" style="color:#fff;">FOREX <span style="color:#38bdf8;">Trader XN</span> USA</div>
+      <div class="dash-bar-meta">
+        <span>Client: <strong>smith001</strong></span>
+        <span>Primary Code: <span class="code-badge">rbeswas87india</span></span>
+        <span>Commenced: <strong>19.4.2024</strong></span>
+        <button type="button" class="btn-logout" id="btn-logout">LOGOUT</button>
+      </div>
+    </div>
+
+    <div class="horizontal-deck">
+
+      <!-- COLUMN 1: KPI CARDS & 2-YEAR HOLD RECORD -->
+      <div class="deck-col col-overview">
+        <div class="kpi-pair">
+          <div class="kpi-box navy">
+            <small>Folio 439 Balance</small>
+            <strong>$1,600.00</strong>
+          </div>
+          <div class="kpi-box">
+            <small>Folio 424 Balance</small>
+            <strong>$1,200.00</strong>
+          </div>
+        </div>
+        <div class="kpi-pair">
+          <div class="kpi-box">
+            <small>Active Accounts</small>
+            <strong>4 / 4 Active</strong>
+          </div>
+          <div class="kpi-box navy">
+            <small>Fixed Term</small>
+            <strong>5 Years</strong>
+          </div>
+        </div>
+        <div class="hold-card">
+          <div class="hold-card-title">2-Year Compliance &amp; Hold Log</div>
+          <p>Since commencement on <strong>19.4.2024</strong>, trading was placed on temporary hold <strong>11 times due to national matters</strong> across the 2-year period. All <strong>4 trading accounts</strong> remain active on a <strong>5-year fixed term</strong> under primary account code <strong>rbeswas87india</strong>.</p>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: MASTER FOREX ACCOUNTS TABULAR LEDGER -->
+      <div class="deck-col col-ledger">
+        <div class="panel">
+          <div class="panel-head">
+            <div>Forex Accounts &amp; Folio Ledger</div>
+            <span>ALL 4 ACCOUNTS ACTIVE &bull; 5-YR FIXED</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Folio Ref</th>
+                <th>Primary Code</th>
+                <th>Commenced</th>
+                <th>Term</th>
+                <th>Balance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Account 01</strong></td>
+                <td><strong>Folio 439</strong></td>
+                <td>rbeswas87india</td>
+                <td>19.4.2024</td>
+                <td>5 Yrs Fixed</td>
+                <td><strong>$1,600.00</strong></td>
+                <td><span class="tag-active">ACTIVE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Account 02</strong></td>
+                <td><strong>Folio 424</strong></td>
+                <td>rbeswas87india</td>
+                <td>19.4.2024</td>
+                <td>5 Yrs Fixed</td>
+                <td><strong>$1,200.00</strong></td>
+                <td><span class="tag-active">ACTIVE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Account 03</strong></td>
+                <td>Sub-Folio 03</td>
+                <td>rbeswas87india</td>
+                <td>19.4.2024</td>
+                <td>5 Yrs Fixed</td>
+                <td>Master Linked</td>
+                <td><span class="tag-active">ACTIVE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Account 04</strong></td>
+                <td>Sub-Folio 04</td>
+                <td>rbeswas87india</td>
+                <td>19.4.2024</td>
+                <td>5 Yrs Fixed</td>
+                <td>Master Linked</td>
+                <td><span class="tag-active">ACTIVE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Hold Record</strong></td>
+                <td>2-Yr Audit</td>
+                <td>rbeswas87india</td>
+                <td>19.4.2024</td>
+                <td>11 Events</td>
+                <td>National Matters</td>
+                <td><span class="tag-hold">LOGGED (11x)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COLUMN 3: COLORFUL SEPARATE MISSED FACILITY TABULAR BOX -->
+      <div class="deck-col col-facility">
+        <div class="facility-panel">
+          <div class="facility-head">
+            <div>MISSED FACILITY PRIVILEGE</div>
+            <span>ACTION PENDING</span>
+          </div>
+          <table class="facility-table">
+            <tbody>
+              <tr>
+                <th>Facility Benefit</th>
+                <td><strong>Property Ownership at Dallas, USA</strong> (High-Profile Forex Account Privilege)</td>
+              </tr>
+              <tr>
+                <th>Application Status</th>
+                <td><span class="badge-missed">NOT APPLIED YET</span></td>
+              </tr>
+              <tr>
+                <th>Minimum Regn Fee</th>
+                <td><strong>$1,600.00 USD</strong> (Unpaid)</td>
+              </tr>
+              <tr>
+                <th>Registration Due Date</th>
+                <td><strong>November 2026</strong> (FY 2026–2027)</td>
+              </tr>
+              <tr class="facility-note-row">
+                <td colspan="2">
+                  <strong>Full Facility Note:</strong> Missed facility privilege — <strong>Property ownership at Dallas, USA</strong> as an exclusive benefit of this high-profile Forex account. However, the facility has <strong>not been applied for yet</strong> as the facility minimum registration fee of <strong>1,600 USD</strong> has not been paid, the due date being <strong>November 2026</strong>, as <strong>December is the holiday season in fiscal year 2026–2027</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    var modal = document.getElementById("login-modal");
+    var errBox = document.getElementById("err-box");
+    var landing = document.getElementById("landing-view");
+    var dash = document.getElementById("dashboard-view");
+
+    function openBox() { errBox.style.display = "none"; modal.classList.add("open"); }
+    function closeBox() { modal.classList.remove("open"); }
+
+    document.getElementById("btn-top-login").onclick = openBox;
+    document.getElementById("btn-hero-login").onclick = openBox;
+    document.getElementById("btn-hero-access").onclick = openBox;
+    document.getElementById("btn-close").onclick = closeBox;
+
+    document.getElementById("auth-form").onsubmit = function(e) {
+      e.preventDefault();
+      var u = document.getElementById("u-in").value.trim().toLowerCase();
+      var p = document.getElementById("p-in").value.trim();
+      if (u === "smith001" && p === "kombatel") {
+        closeBox();
+        landing.style.display = "none";
+        dash.style.display = "flex";
+      } else {
+        errBox.style.display = "block";
+      }
+    };
+
+    document.getElementById("btn-logout").onclick = function() {
+      document.getElementById("u-in").value = "";
+      document.getElementById("p-in").value = "";
+      dash.style.display = "none";
+      landing.style.display = "flex";
+    };
+  </script>
+</body>
+</html>
